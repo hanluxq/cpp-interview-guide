@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>算法题 C++ 模板手册</title>
+<style>
+:root {
+  --primary: #1a73e8;
+  --primary-dark: #1557b0;
+  --primary-light: #4a90d9;
+  --bg: #f5f7fa;
+  --card-bg: #ffffff;
+  --text: #1f2937;
+  --text-secondary: #4b5563;
+  --text-muted: #9ca3af;
+  --border: #e5e7eb;
+  --code-bg: #1e293b;
+  --code-text: #e2e8f0;
+  --sidebar-bg: #ffffff;
+  --header-bg: linear-gradient(135deg, #1a73e8 0%, #1557b0 100%);
+  --shadow: 0 2px 8px rgba(0,0,0,0.08);
+  --shadow-lg: 0 4px 16px rgba(0,0,0,0.12);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --transition: 0.3s ease;
+}
+[data-theme="dark"] {
+  --primary: #4a90d9;
+  --primary-dark: #3b82f6;
+  --primary-light: #60a5fa;
+  --bg: #0f172a;
+  --card-bg: #1e293b;
+  --text: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #64748b;
+  --border: #334155;
+  --code-bg: #0f172a;
+  --code-text: #e2e8f0;
+  --sidebar-bg: #1e293b;
+  --header-bg: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  --shadow: 0 2px 8px rgba(0,0,0,0.3);
+  --shadow-lg: 0 4px 16px rgba(0,0,0,0.4);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg); color: var(--text);
+  line-height: 1.7; font-size: 15px;
+  transition: background var(--transition), color var(--transition);
+}
+.app { display: flex; min-height: 100vh; }
+.sidebar {
+  position: fixed; left: 0; top: 0; bottom: 0; width: 260px;
+  background: var(--sidebar-bg); border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; z-index: 100;
+  transition: background var(--transition), transform var(--transition);
+}
+.sidebar-header {
+  padding: 20px 16px;
+  background: var(--header-bg); color: #fff;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.sidebar-header h1 { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+.sidebar-header p { font-size: 12px; opacity: 0.8; }
+.search-box {
+  padding: 12px 16px; border-bottom: 1px solid var(--border);
+}
+.search-box input {
+  width: 100%; padding: 8px 12px;
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--bg); color: var(--text);
+  font-size: 13px; outline: none; transition: border var(--transition);
+}
+.search-box input:focus { border-color: var(--primary); }
+.nav-list { flex: 1; overflow-y: auto; padding: 8px 0; }
+.nav-list::-webkit-scrollbar { width: 4px; }
+.nav-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+.nav-item {
+  padding: 8px 16px; font-size: 13px; color: var(--text-secondary);
+  cursor: pointer; transition: all 0.2s; display: block;
+  text-decoration: none; border-left: 3px solid transparent;
+}
+.nav-item:hover { color: var(--primary); background: rgba(26,115,232,0.05); }
+.nav-item.active { color: var(--primary); border-left-color: var(--primary); }
+.main { margin-left: 260px; flex: 1; padding: 0; }
+.header-bar {
+  background: var(--header-bg); color: #fff; padding: 32px 48px;
+  position: sticky; top: 0; z-index: 50;
+}
+.header-bar h1 { font-size: 24px; font-weight: 700; }
+.header-bar p { font-size: 14px; opacity: 0.85; margin-top: 4px; }
+.theme-btn {
+  position: fixed; top: 20px; right: 20px; z-index: 200;
+  background: rgba(255,255,255,0.15); color: #fff;
+  border: none; padding: 8px 16px; border-radius: 20px;
+  cursor: pointer; font-size: 13px; transition: all 0.2s;
+  backdrop-filter: blur(4px);
+}
+.theme-btn:hover { background: rgba(255,255,255,0.25); }
+.content { padding: 24px 48px 48px; max-width: 960px; }
+.card {
+  background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px 24px; margin-bottom: 20px;
+  box-shadow: var(--shadow); transition: all var(--transition);
+  scroll-margin-top: 80px;
+}
+.card:hover { box-shadow: var(--shadow-lg); }
+.card-title {
+  font-size: 17px; font-weight: 700; color: var(--primary); margin-bottom: 10px;
+}
+.card-desc { font-size: 14px; color: var(--text-secondary); margin-bottom: 12px; line-height: 1.6; }
+.code-block {
+  position: relative; background: var(--code-bg); border-radius: var(--radius-sm);
+  overflow-x: auto; margin-bottom: 12px;
+}
+.code-block pre {
+  padding: 16px; font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+  font-size: 13px; line-height: 1.5; color: var(--code-text);
+  overflow-x: auto;
+}
+.copy-btn {
+  position: absolute; top: 6px; right: 6px;
+  background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.6);
+  border: 1px solid rgba(255,255,255,0.15);
+  padding: 2px 10px; border-radius: 4px; cursor: pointer;
+  font-size: 12px; transition: all 0.2s;
+}
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+.highlight { color: #e879f9; }
+.comment { color: #6b7280; }
+.keyword { color: #c084fc; }
+.func { color: #60a5fa; }
+.type { color: #34d399; }
+.str { color: #fbbf24; }
+.num { color: #f472b6; }
+.cm { color: #6b7280; font-style: italic; }
+.kw { color: #c084fc; }
+.fn { color: #60a5fa; }
+.tp { color: #34d399; }
+.kt { color: #f472b6; }
+.st { color: #fbbf24; }
+# { color: #f472b6; }
+.module-title {
+  font-size: 20px; font-weight: 700; margin: 32px 0 16px;
+  padding-bottom: 8px; border-bottom: 2px solid var(--primary); color: var(--text);
+}
+.tip {
+  background: rgba(26,115,232,0.08); border-left: 3px solid var(--primary);
+  padding: 8px 16px; border-radius: 4px; font-size: 13px;
+  color: var(--text-secondary); margin-bottom: 12px;
+}
+@media (max-width: 768px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .main { margin-left: 0; }
+  .content { padding: 16px; }
+  .header-bar { padding: 20px 24px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <h1>算法模板</h1>
+      <p>C++ 面试算法题模板手册</p>
+    </div>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="搜索模板..." oninput="filterCards()">
+    </div>
+    <div class="nav-list" id="navList">
+    </div>
+  </div>
+  <div class="main">
+    <button class="theme-btn" onclick="toggleTheme()">🌓 主题</button>
+    <div class="header-bar">
+      <h1>算法题 C++ 模板手册</h1>
+      <p>面试高频算法模板，直接复制背诵</p>
+    </div>
+    <div class="content" id="content">
+
+      <!-- ===== 排序 ===== -->
+      <h2 class="module-title">排序</h2>
+
+      <div class="card" id="quick-sort">
+        <div class="card-title">快速排序</div>
+        <div class="card-desc">选基准（pivot），分区，递归。平均 O(nlogn)，最坏 O(n²)。面试常考手写。</div>
+        <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">复制</button><pre><span class="kw">void</span> <span class="fn">QuickSort</span>(<span class="tp">vector</span>&lt;<span class="kt">int</span>&gt;&amp; nums, <span class="kt">int</span> l, <span class="kt">int</span> r) {
+  <span class="kw">if</span> (l &gt;= r) <span class="kw">return</span>;
+  <span class="kt">int</span> pivot = nums[l + (r - l) / <span class="num">2</span>];
+  <span class="kt">int</span> i = l, j = r;
+  <span class="kw">while</span> (i &lt;= j) {
+    <span class="kw">while</span> (nums[i] &lt; pivot) i++;
+    <span class="kw">while</span> (nums[j] &gt; pivot) j--;
+    <span class="kw">if</span> (i &lt;= j) <span class="fn">swap</span>(nums[i++], nums[j--]);
+  }
+  <span class="fn">QuickSort</span>(nums, l, j);
+  <span class="fn">QuickSort</span>(nums, i, r);
+}</pre></div>
+        <div class="tip">常见追问：如何避免最坏情况？→ 随机选 pivot / 三数取中</div>
+      </div>
+
+      <div class="card" id="merge-sort">
+        <div class="card-title">归并排序</div>
+        <div class="card-desc">分治 + 合并。稳定排序，O(nlogn)。适合外部排序。</div>
+        <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">复制</button><pre><span class="tp">vector</span>&lt;<span class="kt">int</span>&gt; tmp;
+<span class="kw">void</span> <span class="fn">MergeSort</span>(<span class="tp">vector</span>&lt;<span class="kt">int</span>&gt;&amp; nums, <span class="kt">int</span> l, <span class="kt">int</span> r) {
+  <span class="kw">if</span> (l &gt;= r) <span class="kw">return</span>;
+  <span class="kt">int</span> mid = l + (r - l) / <span class="num">2</span>;
+  <span class="fn">MergeSort</span>(nums, l, mid);
+  <span class="fn">MergeSort</span>(nums, mid + <span class="num">1</span>, r);
+  <span class="kt">int</span> i = l, j = mid + <span class="num">1</span>, k = l;
+  <span class="kw">while</span> (i &lt;= mid &amp;&amp; j &lt;= r) tmp[k++] = nums[i] &lt;= nums[j] ? nums[i++] : nums[j++];
+  <span class="kw">while</span> (i &lt;= mid) tmp[k++] = nums[i++];
+  <span class="kw">while</span> (j &lt;= r) tmp[k++] = nums[j++];
+  <span class="kw">for</span> (i = l; i &lt;= r; i++) nums[i] = tmp[i];
+}
+<span class="cm">// 调用前: tmp.resize(nums.size());</span></pre></div>
+        <div class="tip">常见追问：归并排序是否稳定？是。为什么？合并时相等元素左边优先。</div>
+      </div>
+
+      <div class="card" id="heap-sort">
+        <div class="card-title">堆排序</div>
+        <div class="card-desc">建堆 + 调整。O(nlogn)，原地排序，不稳定。</div>
+        <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">复制</button><pre><span class="kw">void</span> <span class="fn">Heapify</span>(<span class="tp">vector</span>&lt;<span class="kt">int</span>&gt;&amp; nums, <span class="kt">int</span> n, <span class="kt">int</span> i) {
+  <span class="kt">int</span> largest = i, l = <span class="num">2</span> * i + <span class="num">1</span>, r = <span class="num">2</span> * i + <span class="num">2</span>;
+  <span class="kw">if</span> (l &lt; n &amp;&amp; nums[l] &gt; nums[largest]) largest = l;
+  <span class="kw">if</span> (r &lt; n &amp;&amp; nums[r] &gt; nums[largest]) largest = r;
+  <span class="kw">if</span> (largest != i) {
+    <span class="fn">swap</span>(nums[i], nums[largest]);
+    <span class="fn">Heapify</span>(nums, n, largest);
+  }
+}
+<span class="kw">void</span> <span class="fn">HeapSort</span>(<span class="tp">vector</span>&lt;<span class="kt">int</span>&gt;&amp; nums) {
+  <span class="kt">int</span> n = nums.<span class="fn">size</span>();
+  <span class="kw">for</span> (<span class="kt">int</span> i = n / <span class="num">2</span> - <span class="num">1</span>; i &gt;= <span class="num">0</span>; i--) <span class="fn">Heapify</span>(nums, n, i);  <span class="cm">// 建堆</span>
+  <span class="kw">for</span> (<span class="kt">int</span> i = n - <span class="num">1</span>; i &gt; <span class="num">0</span>; i--) {
+    <span class="fn">swap</span>(nums[<span class="num">0</span>], nums[i]);
+    <span class="fn">Heapify</span>(nums, i, <span class="num">0</span>);
+  }
+}</pre></div>
+      </div>
+
+      <!-- ===== 二叉树 ===== -->
+      <h2 class="module-title">二叉树遍历</h2>
+
+      <div class="card" id="tree-traversal">
+        <div class="card-title">二叉树遍历（递归）</div>
+        <div class="card-desc">前/中/后序递归写法必须熟练，5 秒内写出来。</div>
+        <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">复制</button><pre><span class="kw">struct</span> <span class="tp">TreeNode</span> {
+  <span class="kt">int</span> val;
+  <span class="tp">TreeNode</span> *left, *right;
+  <span class="fn">TreeNode</span>(<span class="kt">int</span> x) : val(x), left(<span class="kw">nullptr</span>), right(<span class="kw">nullptr</span>) {}
+};
+
+<span class="kw">void</span> <span class="fn">Preorder</span>(<span class="tp">TreeNode</span>* root, <span class="tp">vector</span>&lt;<span class="kt">int</span>&gt;&amp; res) {
+  <span class="kw">if</span> (!root) <span class="kw">return</span>;
+  res.<span class="fn">push_back</span>(root-&gt;val);  <span class="cm">// 前序</span>
+  <span class="fn">Preorder</span>(root-&gt;left, res);
+  <span class="fn">Preorder</span>(root-&gt;right, res);
+}
+<span class="cm">// Inorder: 左-中-右; Postorder: 左-右-中</span></pre></div>
+      </div>
+
+      <div class="card" id="tree-iterative">
+        <div class="card-title">二叉树遍历（迭代）</div>
+        <div class="card-desc">面试常考非递归写法，考察对栈的理解。</div>
+        <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">复制</button><pre><span class="cm">// 前序: 根-左-右</span>
+<span class="tp">vector</span>&lt;<span class="kt">int</span>&gt; <span class="fn">Preorder</span>(<span class="tp">TreeNode</span>* root) {
+  <span class="tp">vector</span>&lt;<span class="kt">int</span>&gt; res;
+  <span class="tp">stack</span>&lt;<span class="tp">TreeNode</span>*&gt; stk;
+  <span class="kw">if</span> (root) stk.<span class="fn">push</span>(root);
+  <span class="kw">while</span> (!stk.<span class="fn">empty</span>()) {
+    <span class="kw">auto</span> node = stk.<span class="fn">top</span>(); stk.<span class="fn">pop</span>();
+    res.<span class="fn">push_back</span>(node-&gt;val);
+    <span class="kw">if</span> (node-&gt;right) stk.<span class="fn">push</span>(node-&gt;right);
+    <span class="kw">if</span> (node-&gt;left) stk.<span class="fn">push</span>(node-&gt;left);
+  }
+  <span class="kw">return</span> res;
+}
+
+<span class="cm">// 中序: 左-中-右</span>
+<span class="tp">vector</span>&lt;<span class="kt">int</span>&gt; <span class="fn">Inorder</span>(<span class="tp">TreeNode</span>* root) {
+  <span class="tp">vector</span>&lt;<span class="kt">int</span>&gt; res;
+  <span class="tp">stack</span>&lt;<span class="tp">TreeNode</span>*&gt; stk;
+  <span class="kw">while</span> (root || !stk.<span class="fn">empty</span>()) {
+    <span class="kw">while</span> (root) { stk.<span class="fn">push</span>(root); root = root-&gt;left; }
+    root = stk.<span class="fn">top</span>(); stk.<span class="fn">pop</span>();
+    res.<span class="fn">push_back</span>(root-&gt;val);
+    root = root-&gt;right;
+  }
+  <span class="kw">return</span> res;
+}
+
+<span class="cm">// 后序: 左-右-中（前序反过来）</span>
+<span class="tp">vector</span>&lt;<span class="kt">int</span>&gt; <span class="fn">Postorder</span>(<span class="tp">TreeNode</span>* root) {
+  <span class="tp">vector</span>&lt;<span class="kt">int</span>&gt; res;
+  <span class="tp">stack</span>&lt;<span class="tp">TreeNode</span>*&gt; stk;
+  <span class="kw">if</span> (root) stk.<span class="fn">push</span>(root);
+  <span class="kw">while</span> (!stk.<span class="fn">empty</span>()) {
+    <span class="kw">auto</span> node = stk.<span class="fn">top</span>(); stk.<span class="fn">pop</span>();
+    res.<span class="fn">push_back</span>(node-&gt;val);
+    <span class="kw">if</span> (node-&gt;left) stk.<span class="fn">push</span>(node-&gt;left);
+    <span class="kw">if</span> (node-&gt;right) stk.<span class="fn">push</span>(node-&gt;right);
+  }
+  <span class="fn">reverse</span>(res.<span class="fn">begin</span>(), res.<span class="fn">end</span>());  <span class="cm">// 反过来就是后序</span>
+  <span class="kw">return</span> res;
+}</pre></div>
+      </div>
+
+      <div class="card" id="tree-level">
+        <div class="card-title">层序遍历</div>
+        <div class="card-desc">BFS 模板，队列实现。</div>
+        <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">复制</button><pre><span class="tp">vector</span>&lt;<span class="tp">vector</span>&lt;<span class="kt">int</span>&gt;&gt; <span class="fn">LevelOrder</span>(<span class="tp">TreeNode</span>* root) {
+  <span class="tp">vector</span>&lt;<span class="tp">vector</span>&lt;<span class="kt">int</span>&gt;&gt; res;
+  <span class="kw">if</span> (!root) <span class="kw">return</span> res;
+  <span class="tp">queue</span>&lt;<span class="tp">TreeNode</span>*&gt; q;
+  q.<span class="fn">push</span>(root);
+  <span class="kw">while</span> (!q.<span class="fn">empty</span>()) {
+    <span class="kt">int</span> sz = q.<span class="fn">size</span>();
+    <span class="tp">vector</span>&lt;<span class="kt">int</span>&gt; level;
+    <span class="kw">for</span> (<span class="kt">int</span> i = <span class="num">0</span>; i &lt; sz; i++) {
+      <span class="kw">auto</span> node = q.<span class="fn">front</span>(); q.<span class="fn">pop</span>();
+      level.<span class="fn">push_back</span>(node-&gt;val);
+      <span class="kw">if</span> (node-&gt;left) q.<span class="fn">push</span>(node-&gt;left);
+      <span class="kw">if</span> (node-&gt;right) q.<span class="fn">push</span>(node-&gt;right);
+    }
+    res.<span class="fn">push_back</span>(level);
+  }
+  <span class="kw">return</span> res;
+}</pre></div>
+      </div>
+
+      <!-- ===== 二分查找 ===== -->
+      <h2 class="module-title">二分查找</h2>
+
+      <div class="card" id="binary-search">
+        <div class="card-title">二分查找（通用模板）</div>
+        <div class="card-desc">适用于有序数组的搜索、查找边界。重点关注区间开闭的一致性。</div>
+        <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">复制</button><pre><span class="cm">// 标准二分: 查找 target，存在返回索引，不存在返回 -1</span>
+<span class="kt">int</span> <span class="fn">BinarySearch</span>(<span class="tp">vector</span>&lt;<span class="kt">int</span>&gt;&amp; nums, <span class="kt">int</span> target) {
+  <span class="kt">int</span> l = <span class="num">0</span>, r = nums.<span class="fn">size</span>() - <span class="num">1</span>;
+  <span class="kw">while</span> (l &lt;= r) {
+    <span class="kt">int</span> mid = l + (r - l) / <span class="num">2</span>;  <span class="cm">// 防溢出</span>
+    <span class="kw">if</span> (nums[mid] == target) <span class="kw">return</span> mid;
+    <span class="kw">if</span> (nums[mid] &lt; target) l = mid + <span class="num">1</span>;
+    <span class="kw">else</span> r = mid - <span class="num">1</span>;
+  }
+  <span class="kw">return</span> -<span class="num">1</span>;
+}
+
+<span class="cm">// 查找左边界（第一个 >= target）</span>
+<span class="kt">int</span> <span class="fn">LowerBound</span>(<span class="tp">vector</span>&lt;<span class="kt">int</span>&gt;&amp; nums, <span class="kt">int</span> target) {
+  <span class="kt">int</span> l = <span class="num">0</span>, r = nums.<span class="fn">size</span>();
+  <span class="kw">while</span> (l &lt; r) {
+    <span class="kt">int</span> mid = l + (r - l) / <span class="num">2</span>;
+    <span class="kw">if</span> (nums[mid] &gt;= target) r = mid;
+    <span class="kw">else</span> l = mid + <span class="num">1</span>;
+  }
+  <span class="kw">return</span> l;
+}
+
+<span class="cm">// 查找右边界（最后一个 <= target）</span>
+<span class="kt">int</span> <span class="fn">UpperBound</span>(<span class="tp">vector</span>&lt;<span class="kt">int</span>&gt;&amp; nums, <span class="kt">int</span> target) {
+  <span class="kt">int</span> l = <span class="num">0</span>, r = nums.<span class="fn">size</span>();
+  <span class="kw">while</span> (l &lt; r) {
+    <span class="kt">int</span> mid = l + (r - l) / <span class="num">2</span>;
+    <span class="kw">if</span> (nums[mid] &gt; target) r = mid;
+    <span class="kw">else</span> l = mid + <span class="num">1</span>;
+  }
+  <span class="kw">return</span> l - <span class="num">1</span>;
+}</pre></div>
+      </div>
+
+      <!-- ===== DFS / BFS ===== -->
+      <h2 class="module-title">DFS / BFS</h2>
+
+      <div class="card" id="dfs-template">
+        <div class="card-title">DFS 回溯模板</div>
+        <div class="card-desc">DFS 回溯 = 路径选择 + 递归 + 撤销。排列 / 组合 / 子集问题通用。</div>
+        <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">复制</button><pre><span class="cm">// 全排列模板</span>
+<span class="tp">vector</span>&lt;<span class="tp">vector</span>&lt;<span class="kt">int</span>&gt;&gt; res;
+<span class="tp">vector</span>&lt;<span class="kt">bool</span>&gt; used;
+
+<span class="kw">void</span> <span class="fn">Backtrack</span>(<span class="tp">vector</span>&lt;<span class="kt">int</span>&gt;&amp; nums, <span class="tp">vector</span>&lt;<span class="kt">int</span>&gt;&amp; path) {
+  <span class="kw">if</span> (path.<span class="fn">size</span>() == nums.<span class="fn">size</span>()) {
+    res.<span class="fn">push_back</span>(path);
+    <span class="kw">return</span>;
+  }
+  <span class="kw">for</span> (<span class="kt">int</span> i = <span class="num">0</span>; i &lt; nums.<span class="fn">size</span>(); i++) {
+    <span class="kw">if</span> (used[i]) <span class="kw">continue</span>;
+    used[i] = <span class="kw">true</span>;
+    path.<span class="fn">push_back</span>(nums[i]);
+    <span class="fn">Backtrack</span>(nums, path);
+    path.<span class="fn">pop_back</span>();   <span class="cm">// 撤销</span>
+    used[i] = <span class="kw">false</span>;
+  }
+}
+
+<span class="cm">// 组合/子集模板（元素不重复，不可复选）</span>
+<span class="kw">void</span> <span class="fn">Combine</span>(<span class="kt">int</span> start, <span class="kt">int</span> n, <span class="kt">int</span> k, <span class="tp">vector</span>&lt;<span class="kt">int</span>&gt;&amp; path) {
+  <span class="kw">if</span> (path.<span class="fn">size</span>() == k) { res.<span class="fn">push_back</span>(path); <span class="kw">return</span>; }
+  <span class="kw">for</span> (<span class="kt">int</span> i = start; i &lt;= n; i++) {
+    path.<span class="fn">push_back</span>(i);
+    <span class="fn">Combine</span>(i + <span class="num">1</span>, n, k, path);  <span class="cm">// i+1: 不重复选</span>
+    path.<span class="fn">pop_back</span>();
+  }
+}</pre></div>
+        <div class="tip">常见追问：全排列去重怎么做？→ 排序后加剪枝 `if (i > 0 && nums[i] == nums[i-1] && !used[i-1]) continue;`</div>
+      </div>
+
+      <div class="card" id="bfs-template">
+        <div class="card-title">BFS 最短路径模板</div>
+        <div class="card-desc">BFS 适合求最短路径/最少步数问题（如迷宫、单词接龙）。</div>
+        <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">复制</button><pre><span class="kt">int</span> <span class="fn">Bfs</span>(<span class="tp">vector</span>&lt;<span class="tp">vector</span>&lt;<span class="kt">int</span>&gt;&gt;&amp; grid, <span class="kt">int</span> sx, <span class="kt">int</span> sy) {
+  <span class="kt">int</span> dirs[] = {-<span class="num">1</span>, <span class="num">0</span>, <span class="num">1</span>, <span class="num">0</span>, -<span class="num">1</span>, <span class="num">0</span>, <span class="num">1</span>, <span class="num">0</span>};  <span class="cm">// 上右下左</span>
+  <span class="tp">queue</span>&lt;<span class="tp">pair</span>&lt;<span class="kt">int</span>,<span class="kt">int</span>&gt;&gt; q;
+  q.<span class="fn">push</span>({sx, sy});
+  <span class="kt">int</span> steps = <span class="num">0</span>;
+  <span class="kw">while</span> (!q.<span class="fn">empty</span>()) {
+    <span class="kt">int</span> sz = q.<span class="fn">size</span>();
+    <span class="kw">while</span> (sz--) {
+      <span class="kw">auto</span> [x, y] = q.<span class="fn">front</span>(); q.<span class="fn">pop</span>();
+      <span class="kw">for</span> (<span class="kt">int</span> d = <span class="num">0</span>; d &lt; <span class="num">4</span>; d++) {
+        <span class="kt">int</span> nx = x + dirs[d], ny = y + dirs[d + <span class="num">1</span>];
+        <span class="kw">if</span> (nx &lt; <span class="num">0</span> || nx &gt;= grid.<span class="fn">size</span>() || ny &lt; <span class="num">0</span> || ny &gt;= grid[<span class="num">0</span>].<span class="fn">size</span>() || grid[nx][ny] == <span class="num">1</span>) <span class="kw">continue</span>;
+        <span class="kw">if</span> (grid[nx][ny] == <span class="num">2</span>) <span class="kw">return</span> steps + <span class="num">1</span>;  <span class="cm">// 到达终点</span>
+        grid[nx][ny] = <span class="num">1</span>;  <span class="cm">// 标记访问</span>
+        q.<span class="fn">push</span>({nx, ny});
+      }
+    }
+    steps++;
+  }
+  <span class="kw">return</span> -<span class="num">1</span>;
+}</pre></div>
+        <div class="tip">常见追问：BFS 求最短路径的证明？→ 队列按层遍历，最先到达终点的路径一定最短。</div>
+      </div>
+
+      <!-- ===== 动态规划 ===== -->
+      <h2 class="module-title">动态规划</h2>
+
+      <div class="card" id="dp-knapsack">
+        <div class="card-title">0-1 背包</div>
+        <div class="card-desc">经典 DP，`dp[j] = max(dp[j], dp[j-w] + v)`，内循环倒序。</div>
+        <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">复制</button><pre><span class="cm">// N 个物品，容量 C。weights[i] 重量，values[i] 价值</span>
+<span class="kt">int</span> <span class="fn">Knapsack</span>(<span class="kt">int</span> C, <span class="tp">vector</span>&lt;<span class="kt">int</span>&gt;&amp; w, <span class="tp">vector</span>&lt;<span class="kt">int</span>&gt;&amp; v) {
+  <span class="tp">vector</span>&lt;<span class="kt">int</span>&gt; dp(C + <span class="num">1</span>, <span class="num">0</span>);
+  <span class="kw">for</span> (<span class="kt">int</span> i = <span class="num">0</span>; i &lt; w.<span class="fn">size</span>(); i++)
+    <span class="kw">for</span> (<span class="kt">int</span> j = C; j &gt;= w[i]; j--)  <span class="cm">// 倒序!</span>
+      dp[j] = <span class="fn">max</span>(dp[j], dp[j - w[i]] + v[i]);
+  <span class="kw">return</span> dp[C];
+}
+
+<span class="cm">// 完全背包（每种物品无限个）：内循环正序</span>
+<span class="kt">int</span> <span class="fn">CompleteKnapsack</span>(<span class="kt">int</span> C, <span class="tp">vector</span>&lt;<span class="kt">int</span>&gt;&amp; w, <span class="tp">vector</span>&lt;<span class="kt">int</span>&gt;&amp; v) {
+  <span class="tp">vector</span>&lt;<span class="kt">int</span>&gt; dp(C + <span class="num">1</span>, <span class="num">0</span>);
+  <span class="kw">for</span> (<span class="kt">int</span> i = <span class="num">0</span>; i &lt; w.<span class="fn">size</span>(); i++)
+    <span class="kw">for</span> (<span class="kt">int</span> j = w[i]; j &lt;= C; j++)  <span class="cm">// 正序!</span>
+      dp[j] = <span class="fn">max</span>(dp[j], dp[j - w[i]] + v[i]);
+  <span class="kw">return</span> dp[C];
+}</pre></div>
+        <div class="tip">常见追问：为什么 0-1 背包要倒序？→ 防止同一个物品被重复选。完全背包正序就是利用了这一点。</div>
+      </div>
+
+      <div class="card" id="dp-lis">
+        <div class="card-title">最长递增子序列 (LIS)</div>
+        <div class="card-desc">O(n²) DP 或 O(nlogn) 贪心 + 二分。面试高频。</div>
+        <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">复制</button><pre><span class="cm">// O(n²) DP</span>
+<span class="kt">int</span> <span class="fn">LengthOfLIS</span>(<span class="tp">vector</span>&lt;<span class="kt">int</span>&gt;&amp; nums) {
+  <span class="tp">vector</span>&lt;<span class="kt">int</span>&gt; dp(nums.<span class="fn">size</span>(), <span class="num">1</span>);
+  <span class="kt">int</span> ans = <span class="num">1</span>;
+  <span class="kw">for</span> (<span class="kt">int</span> i = <span class="num">0</span>; i &lt; nums.<span class="fn">size</span>(); i++) {
+    <span class="kw">for</span> (<span class="kt">int</span> j = <span class="num">0</span>; j &lt; i; j++)
+      <span class="kw">if</span> (nums[j] &lt; nums[i])
+        dp[i] = <span class="fn">max</span>(dp[i], dp[j] + <span class="num">1</span>);
+    ans = <span class="fn">max</span>(ans, dp[i]);
+  }
+  <span class="kw">return</span> ans;
+}
+
+<span class="cm">// O(nlogn) 贪心 + 二分（tails[k] = 长度为 k+1 的递增子序列的最小末尾值）</span>
+<span class="kt">int</span> <span class="fn">LengthOfLIS</span>(<span class="tp">vector</span>&lt;<span class="kt">int</span>&gt;&amp; nums) {
+  <span class="tp">vector</span>&lt;<span class="kt">int</span>&gt; tails;
+  <span class="kw">for</span> (<span class="kt">int</span> x : nums) {
+    <span class="kw">auto</span> it = <span class="fn">lower_bound</span>(tails.<span class="fn">begin</span>(), tails.<span class="fn">end</span>(), x);
+    <span class="kw">if</span> (it == tails.<span class="fn">end</span>()) tails.<span class="fn">push_back</span>(x);
+    <span class="kw">else</span> *it = x;
+  }
+  <span class="kw">return</span> tails.<span class="fn">size</span>();
+}</pre></div>
+      </div>
+
+      <!-- ===== 滑动窗口 ===== -->
+      <h2 class="module-title">滑动窗口</h2>
+
+      <div class="card" id="sliding-window">
+        <div class="card-title">滑动窗口模板</div>
+        <div class="card-desc">适用于子数组/子串问题（最长/最短/满足某条件）。高频考点。</div>
+        <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">复制</button><pre><span class="cm">// 最长/最大窗口模板</span>
+<span class="kt">int</span> <span class="fn">MaxWindow</span>(<span class="tp">vector</span>&lt;<span class="kt">int</span>&gt;&amp; nums) {
+  <span class="kt">int</span> l = <span class="num">0</span>, ans = <span class="num">0</span>;
+  <span class="kt">int</span> window = <span class="num">0</span>;  <span class="cm">// 窗口的某种状态</span>
+  <span class="kw">for</span> (<span class="kt">int</span> r = <span class="num">0</span>; r &lt; nums.<span class="fn">size</span>(); r++) {
+    window += nums[r];  <span class="cm">// 扩展右边界</span>
+    <span class="kw">while</span> (<span class="cm">/* window 不满足条件 */</span>) {
+      window -= nums[l];  <span class="cm">// 收缩左边界</span>
+      l++;
+    }
+    ans = <span class="fn">max</span>(ans, r - l + <span class="num">1</span>);
+  }
+  <span class="kw">return</span> ans;
+}
+
+<span class="cm">// 最短/最小窗口模板</span>
+<span class="kt">int</span> <span class="fn">MinWindow</span>(<span class="tp">vector</span>&lt;<span class="kt">int</span>&gt;&amp; nums) {
+  <span class="kt">int</span> l = <span class="num">0</span>, ans = INT_MAX;
+  <span class="kt">int</span> window = <span class="num">0</span>;
+  <span class="kw">for</span> (<span class="kt">int</span> r = <span class="num">0</span>; r &lt; nums.<span class="fn">size</span>(); r++) {
+    window += nums[r];
+    <span class="kw">while</span> (<span class="cm">/* window 满足条件 */</span>) {
+      ans = <span class="fn">min</span>(ans, r - l + <span class="num">1</span>);
+      window -= nums[l];
+      l++;
+    }
+  }
+  <span class="kw">return</span> ans == INT_MAX ? <span class="num">0</span> : ans;
+}</pre></div>
+        <div class="tip">常见追问：什么时候用滑动窗口？→ 连续子数组/子串问题，满足单调性（窗口扩大满足条件，缩小不满足）。</div>
+      </div>
+
+      <!-- ===== 双指针 ===== -->
+      <h2 class="module-title">双指针</h2>
+
+      <div class="card" id="two-pointer">
+        <div class="card-title">双指针模板</div>
+        <div class="card-desc">适用于有序数组的去重、两数之和、三数之和等问题。</div>
+        <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">复制</button><pre><span class="cm">// 三数之和 = 0</span>
+<span class="tp">vector</span>&lt;<span class="tp">vector</span>&lt;<span class="kt">int</span>&gt;&gt; <span class="fn">ThreeSum</span>(<span class="tp">vector</span>&lt;<span class="kt">int</span>&gt;&amp; nums) {
+  <span class="fn">sort</span>(nums.<span class="fn">begin</span>(), nums.<span class="fn">end</span>());
+  <span class="tp">vector</span>&lt;<span class="tp">vector</span>&lt;<span class="kt">int</span>&gt;&gt; res;
+  <span class="kt">int</span> n = nums.<span class="fn">size</span>();
+  <span class="kw">for</span> (<span class="kt">int</span> i = <span class="num">0</span>; i &lt; n - <span class="num">2</span>; i++) {
+    <span class="kw">if</span> (i &gt; <span class="num">0</span> &amp;&amp; nums[i] == nums[i - <span class="num">1</span>]) <span class="kw">continue</span>;  <span class="cm">// 去重</span>
+    <span class="kt">int</span> l = i + <span class="num">1</span>, r = n - <span class="num">1</span>;
+    <span class="kw">while</span> (l &lt; r) {
+      <span class="kt">int</span> sum = nums[i] + nums[l] + nums[r];
+      <span class="kw">if</span> (sum == <span class="num">0</span>) {
+        res.<span class="fn">push_back</span>({nums[i], nums[l], nums[r]});
+        <span class="kw">while</span> (l &lt; r &amp;&amp; nums[l] == nums[++l]);  <span class="cm">// 跳过重复</span>
+        <span class="kw">while</span> (l &lt; r &amp;&amp; nums[r] == nums[--r]);
+      } <span class="kw">else</span> <span class="kw">if</span> (sum &lt; <span class="num">0</span>) l++;
+      <span class="kw">else</span> r--;
+    }
+  }
+  <span class="kw">return</span> res;
+}</pre></div>
+      </div>
+
+      <!-- ===== 链表 ===== -->
+      <h2 class="module-title">链表</h2>
+
+      <div class="card" id="linked-list">
+        <div class="card-title">链表常用操作模板</div>
+        <div class="card-desc">反转链表、检测环、找中点、合并有序链表。</div>
+        <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">复制</button><pre><span class="cm">// 反转链表（迭代）</span>
+<span class="tp">ListNode</span>* <span class="fn">Reverse</span>(<span class="tp">ListNode</span>* head) {
+  <span class="tp">ListNode</span> *prev = <span class="kw">nullptr</span>, *cur = head;
+  <span class="kw">while</span> (cur) {
+    <span class="kw">auto</span> nxt = cur-&gt;next;
+    cur-&gt;next = prev;
+    prev = cur; cur = nxt;
+  }
+  <span class="kw">return</span> prev;
+}
+
+<span class="cm">// 检测环（快慢指针）</span>
+<span class="kt">bool</span> <span class="fn">HasCycle</span>(<span class="tp">ListNode</span>* head) {
+  <span class="kw">auto</span> slow = head, fast = head;
+  <span class="kw">while</span> (fast &amp;&amp; fast-&gt;next) {
+    slow = slow-&gt;next;
+    fast = fast-&gt;next-&gt;next;
+    <span class="kw">if</span> (slow == fast) <span class="kw">return</span> <span class="kw">true</span>;
+  }
+  <span class="kw">return</span> <span class="kw">false</span>;
+}
+
+<span class="cm">// 找链表中点</span>
+<span class="tp">ListNode</span>* <span class="fn">Middle</span>(<span class="tp">ListNode</span>* head) {
+  <span class="kw">auto</span> slow = head, fast = head;
+  <span class="kw">while</span> (fast &amp;&amp; fast-&gt;next) {
+    slow = slow-&gt;next;
+    fast = fast-&gt;next-&gt;next;
+  }
+  <span class="kw">return</span> slow;
+}
+
+<span class="cm">// 合并两个有序链表（递归）</span>
+<span class="tp">ListNode</span>* <span class="fn">Merge</span>(<span class="tp">ListNode</span>* l1, <span class="tp">ListNode</span>* l2) {
+  <span class="kw">if</span> (!l1) <span class="kw">return</span> l2;
+  <span class="kw">if</span> (!l2) <span class="kw">return</span> l1;
+  <span class="kw">if</span> (l1-&gt;val &lt; l2-&gt;val) {
+    l1-&gt;next = <span class="fn">Merge</span>(l1-&gt;next, l2);
+    <span class="kw">return</span> l1;
+  } <span class="kw">else</span> {
+    l2-&gt;next = <span class="fn">Merge</span>(l1, l2-&gt;next);
+    <span class="kw">return</span> l2;
+  }
+}</pre></div>
+        <div class="tip">常见追问：快慢指针为什么能找到环入口？→ 相遇点到环入口距离 = 起点到环入口距离。</div>
+      </div>
+
+      <!-- ===== 单调栈 ===== -->
+      <h2 class="module-title">单调栈 / 单调队列</h2>
+
+      <div class="card" id="monotonic-stack">
+        <div class="card-title">单调栈模板</div>
+        <div class="card-desc">用于找下一个更大/更小元素。O(n) 时间复杂度。</div>
+        <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">复制</button><pre><span class="cm">// 下一个更大元素（单调递减栈）</span>
+<span class="tp">vector</span>&lt;<span class="kt">int</span>&gt; <span class="fn">NextGreater</span>(<span class="tp">vector</span>&lt;<span class="kt">int</span>&gt;&amp; nums) {
+  <span class="kt">int</span> n = nums.<span class="fn">size</span>();
+  <span class="tp">vector</span>&lt;<span class="kt">int</span>&gt; res(n, -<span class="num">1</span>);
+  <span class="tp">stack</span>&lt;<span class="kt">int</span>&gt; stk;  <span class="cm">// 存索引</span>
+  <span class="kw">for</span> (<span class="kt">int</span> i = <span class="num">0</span>; i &lt; n; i++) {
+    <span class="kw">while</span> (!stk.<span class="fn">empty</span>() &amp;&amp; nums[stk.<span class="fn">top</span>()] &lt; nums[i]) {
+      res[stk.<span class="fn">top</span>()] = nums[i];
+      stk.<span class="fn">pop</span>();
+    }
+    stk.<span class="fn">push</span>(i);
+  }
+  <span class="kw">return</span> res;
+}
+
+<span class="cm">// 接雨水（单调递减栈）</span>
+<span class="kt">int</span> <span class="fn">Trap</span>(<span class="tp">vector</span>&lt;<span class="kt">int</span>&gt;&amp; height) {
+  <span class="tp">stack</span>&lt;<span class="kt">int</span>&gt; stk;
+  <span class="kt">int</span> ans = <span class="num">0</span>;
+  <span class="kw">for</span> (<span class="kt">int</span> i = <span class="num">0</span>; i &lt; height.<span class="fn">size</span>(); i++) {
+    <span class="kw">while</span> (!stk.<span class="fn">empty</span>() &amp;&amp; height[i] &gt; height[stk.<span class="fn">top</span>()]) {
+      <span class="kt">int</span> top = stk.<span class="fn">top</span>(); stk.<span class="fn">pop</span>();
+      <span class="kw">if</span> (stk.<span class="fn">empty</span>()) <span class="kw">break</span>;
+      <span class="kt">int</span> w = i - stk.<span class="fn">top</span>() - <span class="num">1</span>;
+      <span class="kt">int</span> h = <span class="fn">min</span>(height[i], height[stk.<span class="fn">top</span>()]) - height[top];
+      ans += w * h;
+    }
+    stk.<span class="fn">push</span>(i);
+  }
+  <span class="kw">return</span> ans;
+}</pre></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+function toggleTheme() {
+  const html = document.documentElement;
+  if (html.getAttribute("data-theme") === "dark") html.removeAttribute("data-theme");
+  else html.setAttribute("data-theme", "dark");
+}
+
+function copyCode(btn) {
+  const code = btn.nextElementSibling.textContent;
+  navigator.clipboard.writeText(code);
+  btn.textContent = "已复制";
+  setTimeout(() => btn.textContent = "复制", 1500);
+}
+
+const cards = document.querySelectorAll(".card");
+const navList = document.getElementById("navList");
+const navItems = [];
+
+cards.forEach((card, i) => {
+  const title = card.querySelector(".card-title").textContent;
+  const id = card.id || "card-" + i;
+  if (!card.id) card.id = id;
+  const a = document.createElement("a");
+  a.className = "nav-item";
+  a.href = "#" + id;
+  a.textContent = title;
+  navList.appendChild(a);
+  navItems.push(a);
+});
+
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      navItems.forEach(n => n.classList.remove("active"));
+      const link = navList.querySelector(`a[href="#${e.target.id}"]`);
+      if (link) link.classList.add("active");
+    }
+  });
+}, { rootMargin: "-80px 0px -50% 0px" });
+cards.forEach(c => observer.observe(c));
+
+function filterCards() {
+  const q = document.getElementById("searchInput").value.toLowerCase();
+  cards.forEach(card => {
+    const text = card.textContent.toLowerCase();
+    card.style.display = text.includes(q) ? "" : "none";
+  });
+  navItems.forEach(n => {
+    const id = n.getAttribute("href").slice(1);
+    const card = document.getElementById(id);
+    n.style.display = card && card.style.display !== "none" ? "" : "none";
+  });
+}
+</script>
+</body>
+</html>

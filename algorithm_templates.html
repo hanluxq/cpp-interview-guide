@@ -180,6 +180,134 @@ body {
     </div>
     <div class="content" id="content">
 
+      <!-- ===== ACM 输入输出 ===== -->
+      <h2 class="module-title">ACM 模式输入输出</h2>
+
+      <div class="card" id="acm-basics">
+        <div class="card-title">万能模板：读一行处理一行</div>
+        <div class="card-desc">字节/百度等笔试必考。记住一个规律：<strong>先用 `getline` 读行，再用 `stringstream` 拆分行内数据</strong>。包含 `<sstream>` 头文件。</div>
+        <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">复制</button><pre><span class="cp">#include</span> <span class="cm">&lt;iostream&gt;</span>
+<span class="cp">#include</span> <span class="cm">&lt;sstream&gt;</span>
+<span class="cp">#include</span> <span class="cm">&lt;vector&gt;</span>
+<span class="cp">#include</span> <span class="cm">&lt;string&gt;</span>
+<span class="kw">using</span> <span class="kw">namespace</span> std;
+
+<span class="kt">int</span> <span class="fn">main</span>() {
+  ios::<span class="fn">sync_with_stdio</span>(<span class="kw">false</span>);
+  cin.<span class="fn">tie</span>(<span class="kw">nullptr</span>);
+
+  string line;
+  <span class="cm">// 读每一行，直到 EOF</span>
+  <span class="kw">while</span> (<span class="fn">getline</span>(cin, line)) {
+    <span class="kw">if</span> (line.<span class="fn">empty</span>()) <span class="kw">continue</span>;
+
+    stringstream ss(line);
+    <span class="kt">int</span> x;
+    <span class="tp">vector</span>&lt;<span class="kt">int</span>&gt; nums;
+    <span class="kw">while</span> (ss &gt;&gt; x) {
+      nums.<span class="fn">push_back</span>(x);
+    }
+
+    <span class="cm">// 处理 nums，输出结果</span>
+    <span class="cm">// ...</span>
+
+    <span class="cm">// 输出答案（换行）</span>
+    cout &lt;&lt; result &lt;&lt; endl;
+  }
+
+  <span class="kw">return</span> <span class="num">0</span>;
+}</pre></div>
+        <div class="tip">⚠️ 千万记住：`ios::sync_with_stdio(false); cin.tie(nullptr);` 不加的话大数据量会超时！</div>
+      </div>
+
+      <div class="card" id="acm-patterns">
+        <div class="card-title">六种常见输入格式</div>
+        <div class="card-desc">笔试最常见的输入格式，每种记住一种写法。</div>
+        <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">复制</button><pre><span class="cm">// ===== 1. 先给 n，再给 n 个数 =====</span>
+<span class="cm">// 输入:</span>
+<span class="cm">// 5</span>
+<span class="cm">// 1 2 3 4 5</span>
+<span class="kt">int</span> n; cin &gt;&gt; n;
+<span class="tp">vector</span>&lt;<span class="kt">int</span>&gt; nums(n);
+<span class="kw">for</span> (<span class="kt">int</span> i = <span class="num">0</span>; i &lt; n; i++) cin &gt;&gt; nums[i];
+
+<span class="cm">// ===== 2. 先给 t 组测试，每组先给 n 再给 n 个数 =====</span>
+<span class="cm">// 输入:</span>
+<span class="cm">// 2</span>
+<span class="cm">// 3</span>
+<span class="cm">// 1 2 3</span>
+<span class="cm">// 4</span>
+<span class="cm">// 4 5 6 7</span>
+<span class="kt">int</span> t; cin &gt;&gt; t;
+<span class="kw">while</span> (t--) {
+  <span class="kt">int</span> n; cin &gt;&gt; n;
+  <span class="tp">vector</span>&lt;<span class="kt">int</span>&gt; nums(n);
+  <span class="kw">for</span> (<span class="kt">int</span> i = <span class="num">0</span>; i &lt; n; i++) cin &gt;&gt; nums[i];
+  <span class="cm">// 处理...</span>
+}
+
+<span class="cm">// ===== 3. 读矩阵 =====</span>
+<span class="cm">// 输入:</span>
+<span class="cm">// 3 4</span>
+<span class="cm">// 1 2 3 4</span>
+<span class="cm">// 5 6 7 8</span>
+<span class="cm">// 9 0 1 2</span>
+<span class="kt">int</span> m, n; cin &gt;&gt; m &gt;&gt; n;
+<span class="tp">vector</span>&lt;<span class="tp">vector</span>&lt;<span class="kt">int</span>&gt;&gt; grid(m, <span class="tp">vector</span>&lt;<span class="kt">int</span>&gt;(n));
+<span class="kw">for</span> (<span class="kt">int</span> i = <span class="num">0</span>; i &lt; m; i++)
+  <span class="kw">for</span> (<span class="kt">int</span> j = <span class="num">0</span>; j &lt; n; j++)
+    cin &gt;&gt; grid[i][j];
+
+<span class="cm">// ===== 4. 读带逗号/分隔符的数据 =====</span>
+<span class="cm">// 输入: 1,2,3,4,5</span>
+string line;
+<span class="fn">getline</span>(cin, line);
+stringstream ss(line);
+string token;
+<span class="tp">vector</span>&lt;<span class="kt">int</span>&gt; nums;
+<span class="kw">while</span> (<span class="fn">getline</span>(ss, token, <span class="st">','</span>)) {
+  nums.<span class="fn">push_back</span>(<span class="fn">stoi</span>(token));
+}
+
+<span class="cm">// ===== 5. 读字符串 =====</span>
+<span class="cm">// 输入: hello world</span>
+string s1, s2;
+cin &gt;&gt; s1 &gt;&gt; s2;          <span class="cm">// 读到空白分隔</span>
+<span class="cm">// 或者读整行（包含空格）</span>
+<span class="fn">getline</span>(cin, s1);
+
+<span class="cm">// ===== 6. 不确定行数，读到 0 结束 =====</span>
+<span class="cm">// 输入:</span>
+<span class="cm">// 1 2 3</span>
+<span class="cm">// 4 5 6</span>
+<span class="cm">// 0</span>
+string line;
+<span class="kw">while</span> (<span class="fn">getline</span>(cin, line)) {
+  <span class="kw">if</span> (line == <span class="st">"0"</span>) <span class="kw">break</span>;
+  <span class="cm">// 处理...</span>
+}</pre></div>
+      </div>
+
+      <div class="card" id="acm-write">
+        <div class="card-title">输出格式</div>
+        <div class="card-desc">输出格式错了也没分。注意空格、换行、小数位数。</div>
+        <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">复制</button><pre><span class="cm">// 1. 输出一个数，换行</span>
+cout &lt;&lt; ans &lt;&lt; endl;
+
+<span class="cm">// 2. 输出数组，空格分隔，末尾无空格</span>
+<span class="kw">for</span> (<span class="kt">int</span> i = <span class="num">0</span>; i &lt; nums.<span class="fn">size</span>(); i++) {
+  <span class="kw">if</span> (i &gt; <span class="num">0</span>) cout &lt;&lt; <span class="st">" "</span>;
+  cout &lt;&lt; nums[i];
+}
+cout &lt;&lt; endl;
+
+<span class="cm">// 3. 保留小数（包含 &lt;iomanip&gt;）</span>
+cout &lt;&lt; fixed &lt;&lt; <span class="fn">setprecision</span>(<span class="num">2</span>) &lt;&lt; ans &lt;&lt; endl;
+
+<span class="cm">// 4. 多组答案换行分隔</span>
+cout &lt;&lt; ans1 &lt;&lt; endl &lt;&lt; ans2 &lt;&lt; endl;</pre></div>
+      </div>
+
       <!-- ===== 排序 ===== -->
       <h2 class="module-title">排序</h2>
 
